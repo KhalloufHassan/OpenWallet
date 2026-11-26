@@ -32,9 +32,18 @@ textarea,
     .form-select-sm,
     input,
     select,
-    textarea {
-        font-size: 16px;
+    textarea,
+    .cat-picker-input {
+        font-size: 16px !important;
     }
+}
+
+/* ─── Notes ─── */
+.notes-input {
+    resize: vertical;
+    min-height: 2.5rem;
+    field-sizing: content;
+    max-height: 12rem;
 }
 
 /* ─── Sidebar ─── */

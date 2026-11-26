@@ -6,6 +6,7 @@
 @inject NavigationManager Nav
 @inject IJSRuntime JS
 @inject IAppHost Host
+@implements IDisposable
 
 <PageTitle>Records - OpenWallet</PageTitle>
 
@@ -129,7 +130,7 @@ else
                             </div>
                             <div class="col-12">
                                 <label class="form-label">Notes</label>
-                                <input class="form-control" @bind="transferDto.Notes" />
+                                <NotesInput @bind-Value="transferDto.Notes" />
                             </div>
                         </div>
                     }
@@ -188,7 +189,7 @@ else
                             <div class="rf-section-label">Metadata</div>
                             <div class="rf-row">
                                 <div class="rf-label">Notes</div>
-                                <input class="form-control" @bind="recordForm.Notes" />
+                                <NotesInput @bind-Value="recordForm.Notes" />
                             </div>
                             <div class="rf-row">
                                 <div class="rf-label">Location</div>
@@ -204,6 +205,7 @@ else
                                         </button>
                                     </div>
                                     <div id="record-map" style="height:200px; border-radius:6px; border:1px solid #30363d; z-index:0;"></div>
+                                    <div class="small text-muted mt-1">Tap the map to adjust the location.</div>
                                 }
                                 else
                                 {
@@ -360,6 +362,7 @@ else
     bool saving;
     bool capturingLocation;
     bool mapNeedsRender;
+    DotNetObjectReference<Records>? selfRef;
     string error = string.Empty;
     string locationError = string.Empty;
     int? editingId;
@@ -395,10 +398,11 @@ else
         if (mapNeedsRender && recordForm is { Latitude: not null, Longitude: not null })
         {
             mapNeedsRender = false;
+            selfRef ??= DotNetObjectReference.Create(this);
             try
             {
                 await JS.InvokeVoidAsync("renderMap", "record-map",
-                    recordForm.Latitude.Value, recordForm.Longitude.Value);
+                    recordForm.Latitude.Value, recordForm.Longitude.Value, selfRef);
             }
             catch
             {
@@ -679,7 +683,7 @@ else
 
     async Task CaptureLocation()
     {
-        var targetForm = recordForm;
+        CreateRecordDto targetForm = recordForm;
         capturingLocation = true;
         locationError = string.Empty;
         try
@@ -698,6 +702,18 @@ else
             if (recordForm.Latitude.HasValue) mapNeedsRender = true;
         }
     }
+
+    [JSInvokable]
+    public void OnMapLocationPicked(double latitude, double longitude)
+    {
+        if (!showModal) return;
+        recordForm.Latitude = latitude;
+        recordForm.Longitude = longitude;
+        locationError = string.Empty;
+        StateHasChanged();
+    }
+
+    public void Dispose() => selfRef?.Dispose();
 
     async Task ClearLocation()
     {

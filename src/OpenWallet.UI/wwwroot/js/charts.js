@@ -1,7 +1,7 @@
 const chartInstances = {};
 const mapInstances = {};
 
-window.renderMap = function (elementId, lat, lng) {
+window.renderMap = function (elementId, lat, lng, dotNetRef) {
     if (mapInstances[elementId]) {
         mapInstances[elementId].remove();
         delete mapInstances[elementId];
@@ -13,7 +13,13 @@ window.renderMap = function (elementId, lat, lng) {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
         maxZoom: 19
     }).addTo(map);
-    L.marker([lat, lng]).addTo(map);
+    const marker = L.marker([lat, lng]).addTo(map);
+    if (dotNetRef) {
+        map.on('click', function (e) {
+            marker.setLatLng(e.latlng);
+            dotNetRef.invokeMethodAsync('OnMapLocationPicked', e.latlng.lat, e.latlng.lng);
+        });
+    }
     mapInstances[elementId] = map;
 };
 

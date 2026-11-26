@@ -50,7 +50,7 @@
 
     @if (!string.IsNullOrWhiteSpace(Debt.Notes))
     {
-        <div class="text-muted small mt-2">@Debt.Notes</div>
+        <div class="text-muted small mt-2" style="white-space: pre-line;">@Debt.Notes</div>
     }
 
     @if (Debt.RelatedRecords.Count > 0)

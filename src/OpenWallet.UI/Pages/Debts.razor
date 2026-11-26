@@ -114,7 +114,7 @@ else
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Notes</label>
-                            <input class="form-control" @bind="form.Notes" />
+                            <NotesInput @bind-Value="form.Notes" />
                         </div>
                         @if (editingId != null)
                         {

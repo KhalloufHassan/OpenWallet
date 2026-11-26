@@ -1,0 +1,11 @@
+<textarea class="form-control notes-input" rows="@Rows" placeholder="@Placeholder"
+          value="@Value" @onchange="OnChanged"></textarea>
+
+@code {
+    [Parameter] public string Value { get; set; } = string.Empty;
+    [Parameter] public EventCallback<string> ValueChanged { get; set; }
+    [Parameter] public int Rows { get; set; } = 2;
+    [Parameter] public string Placeholder { get; set; } = string.Empty;
+
+    Task OnChanged(ChangeEventArgs e) => ValueChanged.InvokeAsync(e.Value?.ToString() ?? string.Empty);
+}
